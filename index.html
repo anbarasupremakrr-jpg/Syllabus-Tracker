@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyllabusTrack: syllabus and exam progress tracker</title>
+  <meta name="description" content="Track every topic of your syllabus, see your progress per subject, and get a daily target before the exam date. Runs fully in your browser.">
+  <meta name="theme-color" content="#14213D">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    // Apply saved theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var t = localStorage.getItem('syllabustrack:theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>SyllabusTrack</h1>
+        <p>Tick every topic before the exam date.</p>
+      </div>
+      <div class="actions">
+        <button id="addSubjectBtn" class="btn primary" type="button">Add subject</button>
+        <button id="exportBtn" class="btn" type="button">Export</button>
+        <button id="importBtn" class="btn" type="button">Import</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <button id="themeBtn" class="btn" type="button" aria-pressed="false">Dark mode</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="Overall summary">
+        <div class="stat stat-wide">
+          <span class="k">Overall progress</span>
+          <span class="v" id="overallPct">0%</span>
+          <div class="bar" id="overallBar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div>
+          <span class="sub" id="overallCount">0 of 0 topics done</span>
+        </div>
+        <div class="stat">
+          <span class="k">Study streak</span>
+          <span class="v" id="streakVal">0 days</span>
+          <span class="sub">Tick a topic each day</span>
+        </div>
+        <div class="stat">
+          <span class="k">Next exam</span>
+          <span class="v" id="nextExamVal">None set</span>
+          <span class="sub" id="nextExamName">Add an exam date</span>
+        </div>
+        <div class="stat">
+          <span class="k">Today's target</span>
+          <span class="v" id="targetVal">0 topics</span>
+          <span class="sub">To finish before each exam</span>
+        </div>
+      </section>
+
+      <div class="filters" role="group" aria-label="Filter topics">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All topics</button>
+        <button type="button" class="chip" data-filter="pending" aria-pressed="false">Pending</button>
+        <button type="button" class="chip" data-filter="weak" aria-pressed="false">Weak</button>
+        <button type="button" class="chip" data-filter="hard" aria-pressed="false">Hard</button>
+      </div>
+
+      <section id="subjects" aria-label="Subjects"></section>
+    </main>
+
+    <footer class="foot">
+      <p>Your data stays in this browser (LocalStorage). Use Export to keep a backup file.</p>
+    </footer>
+  </div>
+
+  <!-- Subject dialog -->
+  <dialog id="subjectDialog" aria-labelledby="subjectDialogTitle">
+    <form id="subjectForm" method="dialog">
+      <h2 id="subjectDialogTitle">Add subject</h2>
+      <input type="hidden" id="sId">
+      <div class="field">
+        <label for="sName">Subject name</label>
+        <input id="sName" type="text" maxlength="80" required placeholder="Data Structures">
+      </div>
+      <div class="field">
+        <label for="sCode">Subject code (optional)</label>
+        <input id="sCode" type="text" maxlength="20" placeholder="CS201">
+      </div>
+      <div class="field">
+        <label for="sDate">Exam date (optional)</label>
+        <input id="sDate" type="date">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save subject</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Unit dialog -->
+  <dialog id="unitDialog" aria-labelledby="unitDialogTitle">
+    <form id="unitForm" method="dialog">
+      <h2 id="unitDialogTitle">Add unit</h2>
+      <input type="hidden" id="uSubject">
+      <div class="field">
+        <label for="uName">Unit name</label>
+        <input id="uName" type="text" maxlength="80" required placeholder="Unit 1: Arrays and linked lists">
+      </div>
+      <div class="field">
+        <label for="uTopics">Topics (one per line)</label>
+        <textarea id="uTopics" rows="7" placeholder="Array operations&#10;Singly linked list&#10;Doubly linked list"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Add unit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
